@@ -2,7 +2,7 @@
 
 A Python tool that shows how risky and how diversified a portfolio really is, checks a trade before it's placed, and builds a lower-risk version of the same portfolio within limits the user sets.
 
-It was designed for long/short equity portfolio managers and reads Bloomberg exports. Everything here also runs on synthetic data, so you can try it without a Terminal.
+It was designed for long/short equity portfolio managers and reads Bloomberg exports. Bloomberg data is licensed, so none is included here: everything in this repository runs on synthetic data, so you can try it without a Terminal.
 
 ## Try it
 
@@ -26,6 +26,21 @@ Largest move         86%         87%         90%
 Invested           80.0%       80.0%       64.4%
 Gross              0.90x       0.90x       0.67x
 ```
+
+The demo's prices have no expected return built in, so its backtest Sharpe ratios and pass/fail results are noise. It shows what the report looks like and that every step runs end to end, not how the strategy performs. The seed has not been tuned to make it pass.
+
+## Results on a real portfolio
+
+The tool was run on the Dalhousie Investment Society's long/short paper portfolio (31 stocks, November 2026) with Bloomberg data, which can't be shared here. In the monthly walk-forward backtest, every portfolio scaled to the same volatility target:
+
+| Portfolio | Sharpe ratio | Max drawdown | Turnover |
+|---|---|---|---|
+| **Constrained (this tool)** | **1.91** | **−5.4%** | **3.5%** |
+| Unconstrained minimum variance | 1.56 | −6.1% | 5.3% |
+| Equal weight | 1.66 | −6.0% | 0.6% |
+| S&P 500 (SPY) at the same target | 0.71 | −7.7% | — |
+
+The constrained portfolio passed all four success criteria against unconstrained minimum variance: lower volatility, a shallower drawdown, 34% lower turnover and a better Sharpe ratio. Each benchmark answers its own question: are the limits worth it (unconstrained minimum variance), does the optimizer beat spreading money evenly (equal weight), and is the approach worth a fund's time at all (the market at equal risk). The backtest uses today's holdings as its universe, which flatters these numbers, the market comparison most of all (see Limitations).
 
 ## The problem
 
@@ -69,10 +84,9 @@ Run the tests with `pytest`. They use made-up data only, and check results again
 - The covariance is the plain sample estimate. Shrinkage (Ledoit-Wolf) would be less noisy.
 - Options are listed but left out of the risk measures.
 - The backtest uses today's stocks as its universe, which is slightly optimistic, and ignores trading costs.
-- The demo's prices have no expected return built in, so its Sharpe ratios and pass/fail results are noise, not evidence of performance.
 
 This is a risk tool, not investment advice.
 
 ## Credits
 
-Built by Jordi Severini, with a collaborator's contributions to the diversification measures and the optimizers.
+Designed and directed by Jordi Severini for the Dalhousie Investment Society's Bluenose Intelligence team. The code was written with Claude Code; I chose the methods, reviewed every module and validated the results against the test suite.
